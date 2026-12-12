@@ -1,4 +1,5 @@
 import argparse
+import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from google import genai
@@ -54,6 +55,13 @@ def build_daily_prompt_instructions() -> str:
         "- NO utilitzis asteriscs (*), guions baixos (_) ni sintaxi Markdown; escriu només text pla i algun emoji puntual."
     )
 
+def should_run_scheduled_action() -> bool:
+    if os.getenv("GITHUB_EVENT_NAME") != "schedule":
+        return True
+
+    madrid_now = datetime.now(ZoneInfo("Europe/Madrid"))
+    return madrid_now.hour == 22
+
 def main():
     validate_config()
 
@@ -62,6 +70,10 @@ def main():
     args = parser.parse_args()
 
     if args.mode == "prompt":
+        if not should_run_scheduled_action():
+            print("L'execució programada no correspon a les 22:00 a Madrid; s'omet.")
+            return
+
         client = genai.Client(api_key=GEMINI_API_KEY)
         instructions = build_daily_prompt_instructions()
         dynamic_prompt = client.models.generate_content(
@@ -72,6 +84,10 @@ def main():
         send_message(f"☕ Pòsit de la nit\n\n{dynamic_prompt}")
 
     elif args.mode == "ingest":
+        if not should_run_scheduled_action():
+            print("L'execució programada no correspon a les 22:30 a Madrid; s'omet.")
+            return
+
         update = get_unprocessed_updates()
         if not update:
             print("No hi ha cap missatge o àudio nou pendent a Telegram.")

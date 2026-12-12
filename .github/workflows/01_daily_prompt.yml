@@ -1,7 +1,8 @@
 name: 01 Send Daily Prompt
 on:
   schedule:
-    # 21:00 UTC equival a les 22:00 CET
+    # 20:00 UTC a l'estiu i 21:00 UTC a l'hivern = 22:00 a Madrid
+    - cron: '0 20 * * *'
     - cron: '0 21 * * *'
   workflow_dispatch:
 
