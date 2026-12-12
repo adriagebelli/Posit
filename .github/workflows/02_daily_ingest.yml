@@ -1,9 +1,9 @@
 name: 02 Ingest Journal Response
 on:
   schedule:
-    # 20:30 UTC a l'estiu i 21:30 UTC a l'hivern = 22:30 a Madrid
-    - cron: '30 20 * * *'
-    - cron: '30 21 * * *'
+    # 23:00 UTC a l'estiu i 00:00 UTC a l'hivern = 01:00 a Madrid
+    - cron: '0 23 * * *'
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 jobs:

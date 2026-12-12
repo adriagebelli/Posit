@@ -15,14 +15,19 @@ def _build_rich_text(text: str) -> list:
     chunks = [text[i:i+2000] for i in range(0, len(text), 2000)]
     return [{"type": "text", "text": {"content": chunk}} for chunk in chunks]
 
-def create_daily_entry(data):
-    now = datetime.now(ZoneInfo("Europe/Madrid"))
-    
-    # Si s'executa de matinada (abans de les 8:00 h), l'entrada correspon al dia anterior
-    if now.hour < 8:
-        entry_date = now - timedelta(days=1)
+def create_daily_entry(data, written_date=None):
+    if written_date:
+        entry_date = datetime.strptime(written_date, "%Y-%m-%d").replace(
+            tzinfo=ZoneInfo("Europe/Madrid")
+        )
     else:
-        entry_date = now
+        now = datetime.now(ZoneInfo("Europe/Madrid"))
+
+        # Retorn de suport per a missatges antics sense data de Telegram.
+        if now.hour < 8:
+            entry_date = now - timedelta(days=1)
+        else:
+            entry_date = now
 
     nom_dia = DIES_CATALA[entry_date.weekday()]
     title_str = f"{entry_date.strftime('%d/%m/%Y')} - {nom_dia}"

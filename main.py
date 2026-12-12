@@ -55,12 +55,12 @@ def build_daily_prompt_instructions() -> str:
         "- NO utilitzis asteriscs (*), guions baixos (_) ni sintaxi Markdown; escriu només text pla i algun emoji puntual."
     )
 
-def should_run_scheduled_action() -> bool:
+def should_run_scheduled_action(expected_hour: int) -> bool:
     if os.getenv("GITHUB_EVENT_NAME") != "schedule":
         return True
 
     madrid_now = datetime.now(ZoneInfo("Europe/Madrid"))
-    return madrid_now.hour == 22
+    return madrid_now.hour == expected_hour
 
 def main():
     validate_config()
@@ -70,7 +70,7 @@ def main():
     args = parser.parse_args()
 
     if args.mode == "prompt":
-        if not should_run_scheduled_action():
+        if not should_run_scheduled_action(22):
             print("L'execució programada no correspon a les 22:00 a Madrid; s'omet.")
             return
 
@@ -84,8 +84,8 @@ def main():
         send_message(f"☕ Pòsit de la nit\n\n{dynamic_prompt}")
 
     elif args.mode == "ingest":
-        if not should_run_scheduled_action():
-            print("L'execució programada no correspon a les 22:30 a Madrid; s'omet.")
+        if not should_run_scheduled_action(1):
+            print("L'execució programada no correspon a la 01:00 a Madrid; s'omet.")
             return
 
         update = get_unprocessed_updates()
@@ -97,7 +97,7 @@ def main():
         parsed_data = process_input_with_gemini(update)
 
         print("Guardant a Notion...")
-        page_url = create_daily_entry(parsed_data)
+        page_url = create_daily_entry(parsed_data, update.get("date"))
 
         alarma_icon = "✅" if parsed_data.no_snooze else "❌"
         llit_icon = "✅" if parsed_data.bed_made else "❌"

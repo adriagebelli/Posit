@@ -1,5 +1,7 @@
 import os
 import requests
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from src.config import TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 
 BASE_URL = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}"
@@ -53,15 +55,24 @@ def get_unprocessed_updates():
     if chat_id != str(TELEGRAM_CHAT_ID):
         return None
 
+    message_timestamp = message.get("date")
+    madrid_date = None
+    if message_timestamp is not None:
+        madrid_date = (
+            datetime.fromtimestamp(message_timestamp, tz=timezone.utc)
+            .astimezone(ZoneInfo("Europe/Madrid"))
+            .strftime("%Y-%m-%d")
+        )
+
     # Si l'usuari ha enviat una nota de veu
     if "voice" in message:
         file_id = message["voice"]["file_id"]
         file_path = _download_telegram_file(file_id, "voice.ogg")
-        return {"type": "voice", "path": file_path}
+        return {"type": "voice", "path": file_path, "date": madrid_date}
     
     # Si l'usuari ha escrit text lliure
     elif "text" in message:
-        return {"type": "text", "content": message["text"]}
+        return {"type": "text", "content": message["text"], "date": madrid_date}
 
     return None
 
