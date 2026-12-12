@@ -97,7 +97,7 @@ def main():
         parsed_data = process_input_with_gemini(update)
 
         print("Guardant a Notion...")
-        page_url = create_daily_entry(parsed_data, update.get("date"))
+        page_url = create_daily_entry(parsed_data)
 
         alarma_icon = "✅" if parsed_data.no_snooze else "❌"
         llit_icon = "✅" if parsed_data.bed_made else "❌"
