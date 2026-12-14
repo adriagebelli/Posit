@@ -1,8 +1,9 @@
 name: 01 Send Daily Prompt
 on:
   schedule:
-    # 21:00 CET / 22:00 CEST
-    - cron: '0 20 * * *'
+    # 22:05 CEST (estiu) / 22:05 CET (hivern)
+    - cron: '5 20 * * *'
+    - cron: '5 21 * * *'
   workflow_dispatch:
 
 jobs:
@@ -13,12 +14,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
       - run: pip install -r requirements.txt
       - name: Send prompt via Telegram
         env:
+          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
           NOTION_DAILY_DB_ID: ${{ secrets.NOTION_DAILY_DB_ID }}
+          NOTION_GOALS_DB_ID: ${{ secrets.NOTION_GOALS_DB_ID }}
         run: python main.py --mode prompt
