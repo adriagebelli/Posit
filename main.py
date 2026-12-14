@@ -1,11 +1,11 @@
 import argparse
-import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from google import genai
 from src.config import validate_config, GEMINI_API_KEY, GEMINI_MODEL
 from src.telegram_bot import send_message, get_unprocessed_updates
 from src.gemini_extractor import process_input_with_gemini
+from src.gemini_utils import generate_content_with_retry
 from src.notion_sync import create_daily_entry
 from src.weekly_engine import run_weekly_synthesis
 
@@ -55,13 +55,6 @@ def build_daily_prompt_instructions() -> str:
         "- NO utilitzis asteriscs (*), guions baixos (_) ni sintaxi Markdown; escriu només text pla i algun emoji puntual."
     )
 
-def should_run_scheduled_action(expected_hour: int) -> bool:
-    if os.getenv("GITHUB_EVENT_NAME") != "schedule":
-        return True
-
-    madrid_now = datetime.now(ZoneInfo("Europe/Madrid"))
-    return madrid_now.hour == expected_hour
-
 def main():
     validate_config()
 
@@ -70,47 +63,42 @@ def main():
     args = parser.parse_args()
 
     if args.mode == "prompt":
-        if not should_run_scheduled_action(22):
-            print("L'execució programada no correspon a les 22:00 a Madrid; s'omet.")
-            return
-
         client = genai.Client(api_key=GEMINI_API_KEY)
         instructions = build_daily_prompt_instructions()
-        dynamic_prompt = client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=instructions
+        dynamic_prompt = generate_content_with_retry(
+            lambda: client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=instructions
+            )
         ).text
 
         send_message(f"☕ Pòsit de la nit\n\n{dynamic_prompt}")
 
     elif args.mode == "ingest":
-        if not should_run_scheduled_action(1):
-            print("L'execució programada no correspon a la 01:00 a Madrid; s'omet.")
-            return
+        processed_updates = 0
+        while update := get_unprocessed_updates():
+            processed_updates += 1
+            print("Processant contingut amb Gemini...")
+            parsed_data = process_input_with_gemini(update)
 
-        update = get_unprocessed_updates()
-        if not update:
+            print("Guardant a Notion...")
+            page_url = create_daily_entry(parsed_data)
+
+            alarma_icon = "✅" if parsed_data.no_snooze else "❌"
+            llit_icon = "✅" if parsed_data.bed_made else "❌"
+
+            missatge_confirmacio = (
+                f"✅ Entrada registrada a Pòsit!\n\n"
+                f"⏰ Alarma a la 1a: {alarma_icon} | 🛏️ Llit fet: {llit_icon}\n"
+                f"🧠 Resum: {parsed_data.summary}\n"
+                f"🔥 Victòria: {parsed_data.daily_win}\n\n"
+                f"💡 Feedback i pas següent:\n{parsed_data.actionable_feedback}\n\n"
+                f"🔗 Notion: {page_url}"
+            )
+            send_message(missatge_confirmacio)
+
+        if not processed_updates:
             print("No hi ha cap missatge o àudio nou pendent a Telegram.")
-            return
-
-        print("Processant contingut amb Gemini...")
-        parsed_data = process_input_with_gemini(update)
-
-        print("Guardant a Notion...")
-        page_url = create_daily_entry(parsed_data)
-
-        alarma_icon = "✅" if parsed_data.no_snooze else "❌"
-        llit_icon = "✅" if parsed_data.bed_made else "❌"
-
-        missatge_confirmacio = (
-            f"✅ Entrada registrada a Pòsit!\n\n"
-            f"⏰ Alarma a la 1a: {alarma_icon} | 🛏️ Llit fet: {llit_icon}\n"
-            f"🧠 Resum: {parsed_data.summary}\n"
-            f"🔥 Victòria: {parsed_data.daily_win}\n\n"
-            f"💡 Feedback i pas següent:\n{parsed_data.actionable_feedback}\n\n"
-            f"🔗 Notion: {page_url}"
-        )
-        send_message(missatge_confirmacio)
 
     elif args.mode == "weekly":
         print("Generant revisió setmanal...")
