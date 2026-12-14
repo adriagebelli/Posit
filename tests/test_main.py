@@ -104,4 +104,60 @@ class MainWorkflowTests(unittest.TestCase):
             patch.object(main, "get_unprocessed_updates", return_value=bundle),
             patch.object(main, "get_last_7_days_entries", return_value={"text": ""}),
             patch.object(main, "get_active_goals_context", return_value=""),
-            patch.object(main, "process_input_with_gemini", side_effect=Runtime
+            patch.object(main, "process_input_with_gemini", side_effect=RuntimeError("Gemini caigut")),
+            patch.object(main, "send_message") as send_message,
+            patch.object(main, "confirm_updates") as confirm_updates,
+            patch.object(sys, "argv", ["main.py", "--mode", "ingest"]),
+        ):
+            with self.assertRaises(RuntimeError):
+                main.main()
+
+        confirm_updates.assert_not_called()
+        self.assertIn("Error a Pòsit", send_message.call_args.args[0])
+
+    def test_prompt_instructions_include_previous_commitment_and_goals(self):
+        previous = {
+            "date": "2026-12-13",
+            "summary": "Dia intens",
+            "daily_win": "Entrenament complet",
+            "commitment": "Tancar el tema 3 d'MMCS.",
+        }
+        instructions = main.build_daily_prompt_instructions(
+            previous_entry=previous,
+            active_goals_text="- [Examen] Examen de TMM | Falten 24 dies",
+        )
+
+        self.assertIn("MEMÒRIA ACTIVA D'AHIR", instructions)
+        self.assertIn("Tancar el tema 3 d'MMCS.", instructions)
+        self.assertIn("Examen de TMM", instructions)
+
+    def test_nudge_sends_reminder_only_when_no_evening_response(self):
+        with (
+            patch.object(
+                main,
+                "check_evening_response",
+                return_value={"has_evening_response": False, "day_notes_count": 2},
+            ),
+            patch.object(main, "send_message") as send_message,
+        ):
+            main.run_nudge()
+
+        send_message.assert_called_once()
+        self.assertIn("2 nota/es", send_message.call_args.args[0])
+
+    def test_nudge_skips_when_user_already_replied_in_evening(self):
+        with (
+            patch.object(
+                main,
+                "check_evening_response",
+                return_value={"has_evening_response": True, "day_notes_count": 1},
+            ),
+            patch.object(main, "send_message") as send_message,
+        ):
+            main.run_nudge()
+
+        send_message.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
