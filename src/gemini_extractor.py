@@ -3,6 +3,7 @@ from typing import List
 from google import genai
 from google.genai import types
 from src.config import GEMINI_API_KEY, GEMINI_MODEL
+from src.gemini_utils import generate_content_with_retry
 
 class DailyJournalEntry(BaseModel):
     summary: str
@@ -40,14 +41,16 @@ def process_input_with_gemini(input_data: dict) -> DailyJournalEntry:
     else:
         contents = [f"Text de l'usuari: {input_data['content']}", prompt]
 
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=contents,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=DailyJournalEntry,
-            temperature=0.2,
-        ),
+    response = generate_content_with_retry(
+        lambda: client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=contents,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=DailyJournalEntry,
+                temperature=0.2,
+            ),
+        )
     )
 
     return response.parsed

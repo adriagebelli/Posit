@@ -32,38 +32,32 @@ def get_unprocessed_updates():
     """
     Recull missatges de text o notes de veu de Telegram de manera flexible.
     """
-    offset = _get_saved_offset()
     url = f"{BASE_URL}/getUpdates"
-    params = {"offset": offset, "timeout": 10}
-    response = requests.get(url, params=params)
-    response.raise_for_status()
-    data = response.json()
 
-    results = data.get("result", [])
-    if not results:
-        return None
+    while True:
+        params = {"offset": _get_saved_offset(), "timeout": 10}
+        response = requests.get(url, params=params)
+        response.raise_for_status()
+        results = response.json().get("result", [])
+        if not results:
+            return None
 
-    update = results[-1]
-    update_id = update["update_id"]
-    _save_offset(update_id + 1)
+        # Process in order; the next poll acknowledges this update to Telegram.
+        update = results[0]
+        _save_offset(update["update_id"] + 1)
 
-    message = update.get("message", {})
-    chat_id = str(message.get("chat", {}).get("id", ""))
+        message = update.get("message", {})
+        chat_id = str(message.get("chat", {}).get("id", ""))
+        if chat_id != str(TELEGRAM_CHAT_ID):
+            continue
 
-    if chat_id != str(TELEGRAM_CHAT_ID):
-        return None
+        if "voice" in message:
+            file_id = message["voice"]["file_id"]
+            file_path = _download_telegram_file(file_id, "voice.ogg")
+            return {"type": "voice", "path": file_path}
 
-    # Si l'usuari ha enviat una nota de veu
-    if "voice" in message:
-        file_id = message["voice"]["file_id"]
-        file_path = _download_telegram_file(file_id, "voice.ogg")
-        return {"type": "voice", "path": file_path}
-    
-    # Si l'usuari ha escrit text lliure
-    elif "text" in message:
-        return {"type": "text", "content": message["text"]}
-
-    return None
+        if "text" in message:
+            return {"type": "text", "content": message["text"]}
 
 def _download_telegram_file(file_id: str, output_filename: str) -> str:
     file_info_url = f"{BASE_URL}/getFile"
@@ -75,10 +69,6 @@ def _download_telegram_file(file_id: str, output_filename: str) -> str:
     file_res = requests.get(download_url)
     file_res.raise_for_status()
 
-    with open(output_filename, "wb") as f:
-        f.write(file_res.content)
-
-    return output_filename
     with open(output_filename, "wb") as f:
         f.write(file_res.content)
 
