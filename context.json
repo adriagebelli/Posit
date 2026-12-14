@@ -1,0 +1,67 @@
+{
+  "objectius": [
+    {
+      "objectiu": "Examen de TMM (09:00 - 13:00)",
+      "categoria": "Examen",
+      "data_limit": "2027-01-07",
+      "notes": "Primer examen del bloc, just després de Reis. Prioritat màxima fins al 7 de gener; no es pot deixar per a l'última setmana.",
+      "actiu": true
+    },
+    {
+      "objectiu": "Examen de Materials (15:00 - 19:00)",
+      "categoria": "Examen",
+      "data_limit": "2027-01-12",
+      "notes": "Inici del bloc crític (3 exàmens en 4 dies: Materials, MMCS i Mecànica). Ha d'anar tancada abans del 10 de gener per no trepitjar el repàs d'MMCS.",
+      "actiu": true
+    },
+    {
+      "objectiu": "Examen d'MMCS (09:00 - 13:00)",
+      "categoria": "Examen",
+      "data_limit": "2027-01-13",
+      "notes": "CRÍTIC: menys de 14 hores després d'acabar Materials. Zero marge d'improvisació el dia abans; ha d'estar consolidada amb antelació.",
+      "actiu": true
+    },
+    {
+      "objectiu": "Examen de Mecànica (15:00 - 19:00)",
+      "categoria": "Examen",
+      "data_limit": "2027-01-15",
+      "notes": "Només 2 dies de marge després d'MMCS. Cal arribar-hi amb els exercicis tipus dominats i deixar el 14 i el 15 al matí només per a repàs fi.",
+      "actiu": true
+    },
+    {
+      "objectiu": "Examen de TMAIS (09:00 - 13:00)",
+      "categoria": "Examen",
+      "data_limit": "2027-01-20",
+      "notes": "Doble examen seguit amb Dinàmica de Sistemes l'endemà. Aprofitar del 16 al 19 sense abaixar el ritme després de Mecànica.",
+      "actiu": true
+    },
+    {
+      "objectiu": "Examen de Dinàmica de Sistemes (15:00 - 19:00)",
+      "categoria": "Examen",
+      "data_limit": "2027-01-21",
+      "notes": "Últim examen, just l'endemà de TMAIS. No es pot deixar per al dia 20 a la tarda; cal portar-la treballada en paral·lel.",
+      "actiu": true
+    },
+    {
+      "objectiu": "Rutina matinal i descans en època d'exàmens",
+      "categoria": "Hàbits",
+      "data_limit": "2027-01-21",
+      "notes": "Llevar-se a la primera alarma, fer el llit i protegir les hores de son; innegociable pels exàmens de les 09:00 (7, 13 i 20 de gener).",
+      "actiu": true
+    },
+    {
+      "objectiu": "Rendiment i assistència als entrenaments",
+      "categoria": "Entrenament",
+      "data_limit": "2027-01-31",
+      "notes": "Mantenir l'exigència a les sessions sense que això serveixi d'excusa per retallar blocs d'estudi.",
+      "actiu": true
+    },
+    {
+      "objectiu": "Projectes personals (Pòsit i ColdGraph AI)",
+      "categoria": "Projecte",
+      "data_limit": "2027-01-21",
+      "notes": "EN PAUSA FINS AL 21 DE GENER. Si dedico hores a programar o tocar projectes abans de complir l'estudi diari, Pòsit m'ha de fotre un toc d'atenció estricte.",
+      "actiu": true
+    }
+  ]
+}

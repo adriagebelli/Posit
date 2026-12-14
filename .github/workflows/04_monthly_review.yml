@@ -1,0 +1,30 @@
+name: 04 Monthly Review Synthesis
+on:
+  schedule:
+    # Dia 1 de cada mes a les 19:30 CEST (estiu) / 19:30 CET (hivern)
+    - cron: '30 17 1 * *'
+    - cron: '30 18 1 * *'
+  workflow_dispatch:
+
+jobs:
+  monthly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - name: Compile monthly macro review
+        env:
+          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DAILY_DB_ID: ${{ secrets.NOTION_DAILY_DB_ID }}
+          NOTION_WEEKLY_DB_ID: ${{ secrets.NOTION_WEEKLY_DB_ID }}
+          NOTION_MONTHLY_DB_ID: ${{ secrets.NOTION_MONTHLY_DB_ID }}
+          NOTION_GOALS_DB_ID: ${{ secrets.NOTION_GOALS_DB_ID }}
+        run: python main.py --mode monthly
