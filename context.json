@@ -1,0 +1,25 @@
+{
+  "objectius": [
+    {
+      "objectiu": "Examen de l'assignatura X",
+      "categoria": "Examen",
+      "data_limit": "2027-01-15",
+      "notes": "Prioritat màxima aquesta setmana",
+      "actiu": true
+    },
+    {
+      "objectiu": "Mantenir assistència i concentració als entrenaments",
+      "categoria": "Entrenament",
+      "data_limit": "2027-01-31",
+      "notes": "No fallar cap sessió de gimnàs ni piscina",
+      "actiu": true
+    },
+    {
+      "objectiu": "Avançar projecte personal prioritari",
+      "categoria": "Projecte",
+      "data_limit": "2026-12-31",
+      "notes": "Només dedicar-hi temps després de complir l'estudi diari",
+      "actiu": true
+    }
+  ]
+}
