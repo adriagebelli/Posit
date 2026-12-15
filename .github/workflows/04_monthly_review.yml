@@ -1,5 +1,9 @@
 name: 04 Monthly Review Synthesis
 on:
+  schedule:
+    # Dia 1 a les 19:30 CEST (estiu, UTC+2) / 19:30 CET (hivern, UTC+1)
+    - cron: '30 17 1 * *'
+    - cron: '30 18 1 * *'
   workflow_dispatch:
 
 jobs:
@@ -14,6 +18,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Compile monthly macro review
         env:
+          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
