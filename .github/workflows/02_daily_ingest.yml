@@ -1,9 +1,5 @@
 name: 02 Ingest Journal Response
 on:
-  schedule:
-    # 02:15 CEST (estiu) / 02:15 CET (hivern) — després del recordatori de les 23:30
-    - cron: '15 0 * * *'
-    - cron: '15 1 * * *'
   workflow_dispatch:
 
 jobs:
@@ -18,7 +14,6 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Process updates from Telegram
         env:
-          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
