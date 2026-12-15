@@ -24,17 +24,30 @@ from src.monthly_engine import run_monthly_synthesis
 MADRID_TZ = ZoneInfo("Europe/Madrid")
 
 
-def should_run_scheduled_action(summer_cron: str, winter_cron: str) -> bool:
+def should_run_scheduled_action(target_madrid_hour: int) -> bool:
     if os.getenv("GITHUB_EVENT_NAME") != "schedule":
         return True
 
     schedule = os.getenv("GITHUB_EVENT_SCHEDULE", "").strip()
     if not schedule:
+        print("Avís: GITHUB_EVENT_SCHEDULE buit; s'executa igualment.")
         return True
 
-    is_summer = bool(datetime.now(MADRID_TZ).dst())
-    expected = summer_cron if is_summer else winter_cron
-    return schedule == expected
+    parts = schedule.split()
+    if len(parts) < 2 or not parts[1].isdigit():
+        print(f"Avís: format de cron no reconegut ({schedule!r}); s'executa igualment.")
+        return True
+
+    scheduled_utc_hour = int(parts[1])
+    now_madrid = datetime.now(MADRID_TZ)
+    offset_hours = int(now_madrid.utcoffset().total_seconds() // 3600)
+    expected_utc_hour = (target_madrid_hour - offset_hours) % 24
+
+    print(
+        f"Filtre horari -> cron='{schedule}' | hora Madrid={now_madrid.strftime('%H:%M')} "
+        f"(UTC+{offset_hours}) | UTC cron={scheduled_utc_hour} vs esperada={expected_utc_hour}"
+    )
+    return scheduled_utc_hour == expected_utc_hour
 
 
 def build_daily_prompt_instructions(
@@ -136,7 +149,7 @@ def main():
 
     try:
         if args.mode == "prompt":
-            if not should_run_scheduled_action("5 20 * * *", "5 21 * * *"):
+            if not should_run_scheduled_action(22):
                 print("Cron fora d'horari actiu a Madrid; s'omet.")
                 return
 
@@ -166,13 +179,13 @@ def main():
             send_message(f"☕ Pòsit de la nit\n\n{dynamic_prompt}")
 
         elif args.mode == "nudge":
-            if not should_run_scheduled_action("30 21 * * *", "30 22 * * *"):
+            if not should_run_scheduled_action(23):
                 print("Cron fora d'horari actiu a Madrid; s'omet.")
                 return
             run_nudge()
 
         elif args.mode == "ingest":
-            if not should_run_scheduled_action("15 0 * * *", "15 1 * * *"):
+            if not should_run_scheduled_action(2):
                 print("Cron fora d'horari actiu a Madrid; s'omet.")
                 return
 
@@ -230,14 +243,14 @@ def main():
             confirm_updates(update_bundle["next_offset"])
 
         elif args.mode == "weekly":
-            if not should_run_scheduled_action("15 17 * * 0", "15 18 * * 0"):
+            if not should_run_scheduled_action(19):
                 print("Cron fora d'horari actiu a Madrid; s'omet.")
                 return
             print("Generant revisió setmanal...")
             run_weekly_synthesis()
 
         elif args.mode == "monthly":
-            if not should_run_scheduled_action("30 17 1 * *", "30 18 1 * *"):
+            if not should_run_scheduled_action(19):
                 print("Cron fora d'horari actiu a Madrid; s'omet.")
                 return
             print("Generant tancament mensual...")
