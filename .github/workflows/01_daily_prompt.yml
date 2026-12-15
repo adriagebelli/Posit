@@ -1,5 +1,9 @@
 name: 01 Send Daily Prompt
 on:
+  schedule:
+    # 22:05 CEST (estiu, UTC+2) / 22:05 CET (hivern, UTC+1)
+    - cron: '5 20 * * *'
+    - cron: '5 21 * * *'
   workflow_dispatch:
 
 jobs:
@@ -14,6 +18,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Send prompt via Telegram
         env:
+          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
