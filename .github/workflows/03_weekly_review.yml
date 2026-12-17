@@ -1,9 +1,5 @@
 name: 03 Weekly Review Synthesis
 on:
-  schedule:
-    # Diumenge 19:15 CEST (estiu, UTC+2) / 19:15 CET (hivern, UTC+1)
-    - cron: '15 17 * * 0'
-    - cron: '15 18 * * 0'
   workflow_dispatch:
 
 jobs:
@@ -18,7 +14,6 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Compile weekly insights
         env:
-          GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
