@@ -1,9 +1,5 @@
 name: 02 Ingest Journal Response
 on:
-  schedule:
-    # 02:15 CEST (estiu, UTC+2) / 02:15 CET (hivern, UTC+1)
-    - cron: '15 0 * * *'
-    - cron: '15 1 * * *'
   workflow_dispatch:
 
 jobs:
